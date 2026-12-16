@@ -1,5 +1,5 @@
 <?php
-namespace App\Application\QuizzeImage\Handlers;
+namespace App\Application\QuizzeImage\Commands;
 
 use Illuminate\Support\Str;
 use App\Application\QuizzeImage\Commands\CreateQuizzeImageCommand;

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 final class CreateQuizzeHandler
 {
-    public function __invoke(CreateQuizzeCommand $command): int
+    public function __invoke(CreateQuizzeCommand $command)
     {
         $quizze = DB::transaction(function () use ($command) {
             $lessonId = $command->lesson_id;

@@ -19,7 +19,7 @@ final class UpdateQuizzeHandler
                 'note'      => $command->note ?? '',
             ]);
 
-             $Quizze;
+             return $Quizze;
         });
     }
 }

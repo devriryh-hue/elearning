@@ -1,6 +1,7 @@
 <?php
-namespace App\Application\GoalCategory\Handlers;
+namespace App\Application\GoalCategory\Queries;
 
+use App\Application\GoalCategory\Queries\GetGoalCategoriesQuery;
 use App\Domain\GoalCategory\Repositories\GoalCategoryRepositoryInterface;
 
 class GetGoalCategoriesHandler
@@ -12,8 +13,8 @@ class GetGoalCategoriesHandler
         $this->repository = $repository;
     }
 
-    public function handle(int $userId)
+    public function __invoke(GetGoalCategoriesQuery $query)
     {
-        return $this->repository->getByUser($userId);
+        return $this->repository->getByUser($query->userId);
     }
 }

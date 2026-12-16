@@ -11,7 +11,7 @@ final readonly class UpdateQuizzeCommand
         public Quizze $cit,
         public string $question,
         public string $type='single',
-        public json $options,
+        public ?array $options,
         public int $lesson_id,
         public ?int $position,
         public ?int $points,

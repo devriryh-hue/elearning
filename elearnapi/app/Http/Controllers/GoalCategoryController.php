@@ -22,9 +22,10 @@ class GoalCategoryController extends Controller
 
     public function index(Request $request)
     {
-        return $this->queryBus->dispatch(
+        $userId = auth()->id();
+        return $this->queryBus->ask(
             new GetGoalCategoriesQuery(
-                $request->user()->id
+                $userId
             )
         );
     }
@@ -32,10 +33,10 @@ class GoalCategoryController extends Controller
     public function store(StoreGoalCategoryRequest $request)
     {
         $data = $request->validated();
-
+$userId = auth()->id();
         $result = $this->commandBus->dispatch(
             new CreateGoalCategoryCommand(
-                $request->user()->id,
+                $userId,
                 $data['name'],
                 $data['color'] ?? '#6c757d'
             )
@@ -47,10 +48,10 @@ class GoalCategoryController extends Controller
     public function update(UpdateGoalCategoryRequest $request, int $id)
 {
     $data = $request->validated();
-
+$userId = auth()->id();
     $result = $this->commandBus->dispatch(
         new UpdateGoalCategoryCommand(
-            $request->user()->id,
+            $userId,
             $id,
             $data
         )
@@ -61,9 +62,10 @@ class GoalCategoryController extends Controller
 
 public function destroy(Request $request, int $id)
 {
+    $userId = auth()->id();
     $this->commandBus->dispatch(
         new DeleteGoalCategoryCommand(
-            $request->user()->id,
+            $userId,
             $id
         )
     );

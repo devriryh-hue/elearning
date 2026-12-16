@@ -1,5 +1,5 @@
 <?php
-namespace App\Application\GoalCategory\Handlers;
+namespace App\Application\GoalCategory\Commands;
 
 use App\Application\GoalCategory\Commands\DeleteGoalCategoryCommand;
 use App\Domain\GoalCategory\Repositories\GoalCategoryRepositoryInterface;

@@ -63,7 +63,7 @@ class QuizzeController extends Controller
     }
     public function store(QuizzeRequest $request)
     {
-        $quizzeId = $this->commandBus->dispatch(new CreateQuizzeCommand(
+        $quizze = $this->commandBus->dispatch(new CreateQuizzeCommand(
             $request->validated('question'),
             $request->validated('type'),
             $request->validated('options'),
@@ -73,7 +73,7 @@ class QuizzeController extends Controller
             $request->validated('note'),
         ));
 
-        $quizze = $this->queryBus->ask(new GetQuizzeQuery($quizzeId));
+        //$quizze = $this->queryBus->ask(new GetQuizzeQuery($quizzeId));
 
         return response()->json($quizze, 201);
     }
