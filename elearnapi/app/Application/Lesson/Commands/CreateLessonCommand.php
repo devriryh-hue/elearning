@@ -9,7 +9,7 @@ final readonly class CreateLessonCommand
     public function __construct(
         public string $title,
         public string $description,
-    public string $video_url,
-    public int $course_id
+        public string $video_url,
+        public int $course_id
     ) {}
 }

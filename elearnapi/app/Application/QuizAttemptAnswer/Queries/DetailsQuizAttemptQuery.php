@@ -6,7 +6,11 @@ use Illuminate\Http\UploadedFile;
 use App\Models\Quiz_attempt;
 
 final readonly class DetailsQuizAttemptQuery{
-    public function __construct(Quiz_attempt $attempt){
+    public function __construct
+    (
+        public Quiz_attempt $attempt
+        )
+        {
 
     }
 }

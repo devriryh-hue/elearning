@@ -10,6 +10,6 @@ final readonly class ShowLessonHandler
     public function __invoke(ShowLessonQuery $query) {
         $lesson = $query->lesson;
         //return $lesson->load('lesson');
-        return $lesson;
+        return $lesson->load('course');
     }
 }

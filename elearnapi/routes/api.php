@@ -153,7 +153,7 @@ Route::get(
 );
 // routes/api.php, dans le groupe auth:sanctum : mêmes URL qu'avant
 use App\Http\Controllers\QuizAnswerController;
-
+Route::middleware('auth:sanctum')->group(function () {
 Route::post('/quiz-attempts/{attempt}/quizzes/{quiz}/matching', [QuizAnswerController::class, 'matching']);
 Route::post('/quiz-attempts/{attempt}/quizzes/{quiz}/ordering', [QuizAnswerController::class, 'ordering']);
 Route::post('/quiz-attempts/{attempt}/quizzes/{quiz}/typing',   [QuizAnswerController::class, 'typing']);
@@ -172,7 +172,7 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 Route::post('/quizzes/{quizze}/images', [QuizzeImageController::class, 'store']);
 Route::apiResource('users', UserController::class)->only(['index', 'store']);
-
+});
 /**
  FIN REFRATORISER
  */

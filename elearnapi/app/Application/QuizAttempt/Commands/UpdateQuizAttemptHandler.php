@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 final class UpdateQuizAttemptHandler
 {
-    public function __invoke(UpdateQuizAttemptCommand $command): Lesson
+    public function __invoke(UpdateQuizAttemptCommand $command)
     {
         return DB::transaction(function () use ($command) {
             $attempt = $command->attempt;

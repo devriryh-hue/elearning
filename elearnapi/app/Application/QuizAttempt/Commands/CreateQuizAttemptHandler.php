@@ -5,7 +5,7 @@ namespace App\Application\QuizAttempt\Commands;
 use App\Models\Quiz_attempt;
 final readonly class CreateQuizAttemptHandler
 {
-    public function __invoke(CreateQuizAttemptCommand $command): int
+    public function __invoke(CreateQuizAttemptCommand $command)
      {
         $lesson = $command->lesson;
         $attempt = Quiz_attempt::create([

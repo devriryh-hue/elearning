@@ -10,7 +10,7 @@ final readonly class CreateQuizAttemptAnswerCommand
     public function __construct(
         public ?int $quiz_id,
         public Quiz_attempt $attempt,
-        public ?Array $selected_answer,
+        public array|string|null $selected_answer,
         public ?int $userId
     ) {}
 }

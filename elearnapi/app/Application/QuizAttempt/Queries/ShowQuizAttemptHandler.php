@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 final readonly class ShowQuizAttemptHandler
 {
     public function __invoke(ShowQuizAttemptQuery $query) {
-        $Quizze = $query->quiz_attempt;
-        return $Quizze;
+        $quizAttempt = $query->quiz_attempt;
+        return $quizAttempt->load('lesson', 'course');
     }
 }
