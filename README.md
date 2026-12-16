@@ -18,7 +18,7 @@ Application e-learning composée d’une API Laravel et d’une interface web Nu
 
 ## Structure du dépôt
 
-- `elearnapi/` — API REST Laravel 11, migrations, tests et gestion des tâches en arrière-plan.
+- `elearnapi/` — API REST Laravel 11, migrations, tests et gestion des tâches en arrière-plan. Architectures: CQRS
 - `elearnuxt/` — interface principale Nuxt 4 / Vue 3.
 - `elearnapi/vue-project/` — autre client Vue/Vite présent dans le dépôt.
 
