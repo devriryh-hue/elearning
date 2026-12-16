@@ -26,11 +26,6 @@ const enrolStore = useEnrolStore()
 
 const { saveattempt, finishAttempt, getQuizByLesson, getEnrollments } = useQuiz()
 const attemptId = attemptStore.attempt.id
-
-
-//console.log('citation', citationStore.citation.citation[0]?.citation);
-
-//const lecitation = citationStore.citation?.citation[0]?.citation
 const lecitation = ref()
 if(citationStore.citation){
   lecitation.value = citationStore.citation?.citation[0]?.citation
@@ -92,9 +87,7 @@ const perform = async (data: any, isCorrect:any)=>{
     <div v-html="lecitation"></div>
   </div>
   <div v-else class="lecitationdefault" >
-     <p> "Tu seras le meilleur développeur et personne ne doit te dépasser" </p>
-     <p> "Ces foutus lead ne peut jamais te dépasser, ou te rabaisser"</p>
-     <p> "Car tu es meilleur qu'eux!"</p>
+     <p> "Tu seras le meilleur" </p>
   </div>
   <div class="position">
     <div class="div_position">

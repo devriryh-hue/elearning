@@ -28,23 +28,10 @@ const rancitationStore=useRancitationStore()
 const { saveattempt, finishAttempt, getQuizByLesson, getEnrollments } = useQuiz()
 const attemptId = attemptStore.attempt.id
 
-
-//console.log('citation', citationStore.citation.citation[0]?.citation);
-
-//const lecitation = citationStore.citation?.citation[0]?.citation
 const lecitation = ref()
 if(citationStore.citation){
   lecitation.value = citationStore.citation?.citation[0]?.citation
-  /*if(citationStore.citation?.citation[route.params.pos - 1]){
-    lecitation.value = citationStore.citation?.citation[route.params.pos - 1]?.citation
-  }else if(rancitationStore.rancitation){
-    let tabcitation = citationStore.citation?.citation.map(function(index, item){
-      return item.citation!= rancitationStore.rancitation
-    })
-  }else{
-    lecitation.value = citationStore.citation?.citation[0]?.citation
-    rancitationStore = setRancitation(lecitation.value)
-  }*/
+  
 }
 
 const SELF_SAVED = ['matching', 'ordering', 'typing']     // ces types enregistrent eux-mêmes leur réponse
@@ -91,7 +78,7 @@ const save = async (data: any) => {
     <div v-html="lecitation"></div>
   </div>
   <div v-else class="lecitationdefault" >
-      "Tu seras le meilleur développeur et personne ne doit te dépasser"
+      "Tu seras le meilleur"
   </div>
   <div class="position">
     <div class="div_position">
