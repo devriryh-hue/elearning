@@ -12,14 +12,18 @@
     border-radius: 5px;
     cursor: pointer;
     transition: background-color 0.3s ease;
+    background-color: var(--couleur-tertiaire);
 }
 .mybutt:hover{
-    background-color: #ecf011;
+    background-color: var(--couleur-principale);
 }
 .mybutt a {
     text-decoration: none !important;
 }
 .mybutt.voir {
     background-color: var(--couleur-principale);
+}
+.mybutt.disabled {
+    background-color: var(--couleur-quaternaire);
 }
 </style>

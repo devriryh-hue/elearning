@@ -12,12 +12,13 @@ definePageMeta({
 const route = useRoute()
 const router = useRouter()
 const { $api } = useNuxtApp()
-const { updateCrud } = useCrud('quizzes')
+const { updateCrud,createCrud } = useCrud('quizzes')
 
 const quiz = ref()
-
+const lessonId = ref()
 onMounted(async () => {
   quiz.value = await $api(`/quizzes/${route.params.id}`)
+  lessonId.value = quiz.value.lesson_id
   //console.log("quiz", quiz.value)
 })
 
@@ -26,6 +27,11 @@ const save = async (data: any) => {
   const lessonId = quiz.value.lesson_id
   router.push(`/lessons/${lessonId}/quiz`)
 }
+
+const lecopie = async (data: any) => {
+  await createCrud( data)
+  router.push(`/lessons/${data.lesson_id}/quiz`)
+  }
 </script>
 
 <template>
@@ -33,5 +39,7 @@ const save = async (data: any) => {
     v-if="quiz"
     :quiz="quiz"
     @submit="save"
+    @create="lecopie"
+    :idlesson="lessonId"
   />
 </template>

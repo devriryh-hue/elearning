@@ -1,42 +1,54 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Application\Bus\CommandBus;
+use App\Application\Bus\QueryBus;
+use App\Application\QuizAttemptAnswer\Commands\CreateQuizAttemptAnswerCommand;
+use App\Application\QuizAttemptAnswer\Queries\DetailsQuizAttemptQuery;
 
-use App\Models\Quiz_attempt_answer;
-use Illuminate\Http\Request;
 use App\Models\Quiz_attempt;
-use App\Models\Quizze;
-
+use Illuminate\Http\Request;
 
 class QuizAttemptAnswerController extends Controller
 {
-/*
-    public function save(Request $request, Quiz_attempt $attempt)
-    {
-        $quiz = Quizze::findOrFail($request->quiz_id);
-        $options = $quiz->options;
-        $correctAnswer = collect($options)
-            ->firstWhere('correct', true);
-        $isCorrect = $correctAnswer['text'] === $request->selected_answer;
-        $quizze = Quiz_attempt_answer::create([
-            'quiz_attempt_id' => $attempt->id,
-            'quiz_id' => $quiz->id,
-            'selected_answer' => $request->selected_answer,
-            'is_correct' => $isCorrect,
-            'points_earned' => $isCorrect ? $quiz->points : 0,
-            'answered_at' => now(),
-        ]);
-        return response()->json($quizze->load('quiz_attempt'), 201);
-    }*/
-        public function save(Request $request, Quiz_attempt $attempt)
+public function __construct(
+        private CommandBus $commandBus,
+        private QueryBus $queryBus,
+    ) {}
+    /**
+     REFRACTORING
+     */
+public function save(Request $request, Quiz_attempt $attempt)
 {
     $request->validate([
-        'quiz_id' => 'required|exists:quizzes,id', // adapte le nom de ta table
-        //'selected_answer' => 'required',
-        //'selected_answer.*' => 'string',
+        'quiz_id' => 'required|exists:quizzes,id',
     ]);
-    
+    $quiz_id = $request->quiz_id;
+    $selected_answer=$request->input('selected_answer');
+    $userId=(int) $request->user()->id;
+/*
     $quiz = Quizze::findOrFail($request->quiz_id);
+
+    abort_unless(
+        (int) $attempt->user_id === (int) $request->user()->id,
+        403,
+        "Cette tentative n'appartient pas à l'utilisateur connecté."
+    );
+    abort_if($attempt->status === 'completed', 409, 'Tentative déjà terminée.');
+
+    
+    if (($quiz->type ?? 'single') !== 'single' &&($quiz->type ?? 'single') !== 'multiple_choice') {
+    abort(
+        422,
+        "Cette question est de type '{$quiz->type}' : utilise son endpoint dédié."
+    );
+}
+
+    abort_unless(
+        (int) $quiz->lesson_id === (int) $attempt->lesson_id,
+        422,
+        "Cette question n'appartient pas à la leçon de la tentative."
+    );
 
     // Toutes les bonnes réponses
     $correctAnswers = collect($quiz->options)
@@ -44,32 +56,51 @@ class QuizAttemptAnswerController extends Controller
         ->pluck('text')
         ->values();
 
-    // Toujours un tableau
-    $selected = collect(is_array($request->selected_answer)
-        ? $request->selected_answer
-        : [$request->selected_answer]
-    )->values();
+    // Toujours un tableau (Arr::wrap(null) donne un tableau vide)
+    $selected = collect(Arr::wrap($request->input('selected_answer')))->values();
 
     // Correct si les deux ensembles sont identiques
     $isCorrect = $selected->count() === $correctAnswers->count()
         && $selected->diff($correctAnswers)->isEmpty()
         && $correctAnswers->diff($selected)->isEmpty();
 
-    $quizze = Quiz_attempt_answer::create([
-        'quiz_attempt_id' => $attempt->id,
-        'quiz_id'         => $quiz->id,
-        'selected_answer' => $selected->toJson(), // ou $selected->all() si cast 'array' dans le modèle
-        'is_correct'      => $isCorrect,
-        'points_earned'   => $isCorrect ? $quiz->points : 0,
-        'answered_at'     => now(),
-    ]);
+    $answer = Quiz_attempt_answer::updateOrCreate(
+        ['quiz_attempt_id' => $attempt->id, 'quiz_id' => $quiz->id],
+        [
+            'selected_answer' => json_encode($selected->all(), JSON_UNESCAPED_UNICODE),
+            'is_correct'      => $isCorrect,
+            'points_earned'   => $isCorrect ? (int) $quiz->points : 0,
+            'answered_at'     => now(),
+        ]
+    );
 
-    return response()->json($quizze->load('quiz_attempt'), 201);
+    return response()->json(
+        $answer->load('quiz_attempt'),
+        $answer->wasRecentlyCreated ? 201 : 200
+    );
+    */
+    $theanswer = $this->commandBus->dispatch(new CreateQuizAttemptAnswerCommand(
+            $quiz_id,
+            $attempt,
+            $selected_answer,
+            $userId
+    ));
+    return response()->json(
+        $theanswer[0],
+        $theanswer[1],
+    );
 }
-    public function details(Quiz_attempt $attempt)
+public function details(Quiz_attempt $attempt)
     {
+        /*
         $answers['quizz'] = $attempt->load('lesson');
         $answers['answers'] = Quiz_attempt_answer::where('quiz_attempt_id', $attempt->id)->with("quiz")->get();
+        */
+        $answers = $this->queryBus->ask(new DetailsQuizAttemptQuery($attempt));
         return response()->json($answers);
     }
+/**
+ FIN REFRACTORING
+ */
+    
 }

@@ -34,7 +34,7 @@ const openNotification = async (n) => {
   // À adapter à ta route de détail de cours
   navigateTo(`/courses/${n.data.course_id}`)
 }
-
+console.log("auth", auth.user)
 const formatDate = (d) => new Date(d).toLocaleDateString('fr-FR')
 
 // onMounted : pas de timer ni d'écouteur côté serveur (SSR)
@@ -69,11 +69,14 @@ onBeforeUnmount(() => {
       <router-link class="navbar-brand" style="color: white;" to="/">
         E-learning
       </router-link>
-      <router-link class="navbar-brand" style="color: white;" to="/dashboard/goals">
+      <router-link v-if="auth.isLoggedIn && auth.user.role=='professor'" class="navbar-brand" style="color: white;" to="/dashboard/goals">
+        Dashboard
+      </router-link>
+      <router-link v-if="auth.isLoggedIn " class="navbar-brand" style="color: white;" to="/home/goals">
         Objectif
       </router-link>
       <router-link class="navbar-brand" style="color: white;" to="/competence/ind">
-        Compétences/Quizz
+        Cours
       </router-link>
 
       <div class="navbar-nav">
@@ -88,7 +91,7 @@ onBeforeUnmount(() => {
               :aria-expanded="open"
               @click="open = !open"
             >
-              <Icon name="majesticons:bell-line" />
+              <Icon name="mdi:bell-badge" />
               <span
                 v-if="unreadCount > 0"
                 class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"

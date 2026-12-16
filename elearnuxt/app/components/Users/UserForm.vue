@@ -89,11 +89,11 @@ const onFileChange = (event: Event) => {
       >
     </div>
     
-    <button type="submit"
+    <!-- <button type="submit"
       class="btn btn-primary"
     >
       Enregistrer
-    </button>
+    </button> -->
   </form>
 </template>
 <style>

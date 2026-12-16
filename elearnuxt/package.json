@@ -29,11 +29,16 @@
     "vue-router": "^5.1.0"
   },
   "devDependencies": {
+    "@iconify-json/carbon": "^1.2.30",
+    "@iconify-json/fluent": "^1.2.63",
     "@iconify-json/heroicons": "^1.2.3",
+    "@iconify-json/hugeicons": "^1.2.36",
+    "@iconify-json/ic": "^1.2.4",
     "@iconify-json/majesticons": "^1.2.5",
     "@iconify-json/mdi": "^1.2.3",
     "@iconify-json/solar": "^1.2.5",
-    "@iconify-json/tabler": "^1.2.37",
+    "@iconify-json/streamline": "^1.2.5",
+    "@iconify-json/tabler": "^1.2.43",
     "prettier": "^3.8.4"
   }
 }

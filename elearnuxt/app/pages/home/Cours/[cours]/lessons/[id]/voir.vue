@@ -9,6 +9,8 @@ import LessonHomeForm from '~/components/Lessons/LessonHomeForm.vue'
 import Mybutton from '~/components/person/Mybutton.vue'
 import { useAttemptStore } from '~/stores/attempt'
 
+import { useCitationStore } from '~/stores/citation'
+
 
 definePageMeta({
   layout: 'home',
@@ -18,16 +20,19 @@ const route = useRoute()
 const { $api } = useNuxtApp()
 
 const lesson = ref()
+const citations = ref()
 const { start } = useQuiz()
 onMounted(async () => {
   lesson.value = await $api(`/lessons/${route.params.id}`)
+  citations.value = await $api(`/lescitations/${route.params.id}`)
 })
 
 const attemptStore = useAttemptStore()
-
+const citationStore = useCitationStore()
 const commencer = async (id: number) => {
   const attempt = await start(id)
   attemptStore.setAttempt(attempt)
+  citationStore.setCitation(citations.value)
   navigateTo(`/home/Cours/${route.params.cours}/lessons/${id}/quizz/1`)
 }
 </script>

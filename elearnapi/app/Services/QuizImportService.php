@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Services;
@@ -24,7 +23,7 @@ class QuizImportService
     public function import(
         UploadedFile $file,
         array $data,
-        string $format = 'choices'
+        string $format = 'options'
     ): Course {
 
         $json = json_decode(file_get_contents($file));
@@ -63,27 +62,44 @@ class QuizImportService
 
             $total = count($json);
 
-            foreach ($json as $index => $item) {
-
+            foreach ($json as $index => $k) {
                 $position = $index + 1;
+                if($k->type === 'multiple_choice') {
+                $type = $k->type ='single';
+            }else{
+
+                $type = $k->type ?? 'single';
+            }
+                $options = match($type) {
+                    'matching' => $k->pairs ?? [],
+                    'ordering' => array_values(array_map('strval', (array) ($k->items ?? []))),
+                    'typing'   => array_values(array_filter(
+                        array_map(fn ($a) => trim((string) $a), (array) ($k->answers ?? [])),
+                        fn ($a) => $a !== ''
+                    )),
+                    default    => $k->options,
+                };
+            $limits = ['matching' => [2, 8], 'ordering' => [2, 12],'typing' => [1, 10]];
+                if (in_array($type, ['matching', 'ordering', 'typing'], true)) {
+                    $n = count($options);
+                    $min = $limits[$type][0];
+                    $max = $limits[$type][1];
+                    if ($n < $min || $n > $max) {
+                        abort(422, "La question « {$k->question} » doit avoir entre $min et $max éléments.");
+                    }
+                }
 
                 Quizze::create([
-                    'question'      => $item->question,
-                    'options'       => $format === 'choices'
-                        ? $item->choices
-                        : $item->options,
+                    'question'      => $k->question,
+                    'type'          => $type,
+                    'options'       => $options,
                     'lesson_id'     => $lesson->id,
                     'position'      => $position,
-                    'points'        => 3,
-                    'next_position' => $position === $total
-                        ? 0
-                        : $position + 1,
-                    'note'          => $format === 'options'
-                        ? ($item->note ?? '')
-                        : '',
+                    'points'        => $k->points ?? 6,
+                    'next_position' => $position === $total ? 0 : $position + 1,
+                    'note'          => '',
                 ]);
             }
-
             // Exécution après validation de la transaction
             RecalculateCourseProgress::dispatch($course->id)->afterCommit();
 

@@ -2,30 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\QuizImportService;
-use Illuminate\Http\Request;
+use App\Application\Bus\CommandBus;
+use App\Application\Quiz\Commands\ImportQuizzesCommand;
+use App\Application\Quiz\QuizImportFormat;
+use App\Http\Requests\QuizImportRequest;
 
 class QuizImportController extends Controller
 {
-    public function __construct(
-        protected QuizImportService $quizImportService
-    ) {}
+    public function __construct(private CommandBus $commands) {}
 
-    public function uploadJson(Request $request)
+    public function uploadJson(QuizImportRequest $request)
     {
-        $validated = $request->validate([
-            'json_file'    => ['required', 'file'],
-            'lesson_title' => ['required', 'string'],
-        ]);
-
-        $course = $this->quizImportService->import(
-            $request->file('json_file'),
-            $validated + [
-                'course_id'  => $request->input('course_id'),
-                'cours_title' => $request->input('cours_title'),
-            ],
-            'choices'
-        );
+        $course = $this->import($request, QuizImportFormat::Choices);
 
         return response()->json([
             'success' => true,
@@ -34,25 +22,24 @@ class QuizImportController extends Controller
         ]);
     }
 
-    public function uploadJsonFormatBD(Request $request)
+    public function uploadJsonFormatBD(QuizImportRequest $request)
     {
-        $validated = $request->validate([
-            'json_file'    => ['required', 'file'],
-            'lesson_title' => ['required', 'string'],
-        ]);
-
-        $course = $this->quizImportService->import(
-            $request->file('json_file'),
-            $validated + [
-                'course_id'  => $request->input('course_id'),
-                'cours_title' => $request->input('cours_title'),
-            ],
-            'options'
-        );
+        $this->import($request, QuizImportFormat::Options);
 
         return response()->json([
             'success' => true,
             'message' => 'Fichier JSON téléchargé avec succès',
         ]);
+    }
+
+    private function import(QuizImportRequest $request, QuizImportFormat $format): mixed
+    {
+        return $this->commands->dispatch(new ImportQuizzesCommand(
+            file: $request->file('json_file'),
+            lessonTitle: $request->validated('lesson_title'),
+            courseId: $request->validated('course_id'),
+            courseTitle: $request->validated('cours_title'),
+            format: $format,
+        ));
     }
 }

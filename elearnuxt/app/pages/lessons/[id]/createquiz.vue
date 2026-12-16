@@ -12,19 +12,18 @@ const router = useRouter()
 
 const { createCrud } = useCrud('quizzes')
 
-const { $api } = useNuxtApp()
 const route = useRoute()
 const save = async (data: any) => {
   await createCrud(data)
-
-  router.push(`/lessons/${route.params.id}/quiz`)
+  if (data.lesson_id) {
+    router.push(`/lessons/${data.lesson_id}/quiz`)
+  }else{
+    router.push(`/lessons/${route.params.id}/quiz`)
+  }
 }
-//const lessons = ref()
+
 const idlesson = ref(route.params.id)
-onMounted(async () => {
-  //lessons.value = await $api(`/lessons/${route.params.id}`)
-  
-})
+
 </script>
 
 <template>

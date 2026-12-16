@@ -2,23 +2,24 @@
 export const sidebar = [
   {
     title: 'Dashboard',
-    icon: 'heroicons:home',
+    icon: 'mdi:chart-bell-curve-cumulative',
     children: [
       {
         title: 'Quizz totalités',
         to: '/dashboard/quiz',
+        //icon: 'carbon:course',
         icon: 'carbon:course',
       },
       {
         title: 'Objectif',
         to: '/dashboard/goals',
-        icon: 'tabler:building-broadcast-tower-filled',
+        icon: 'mdi:bullseye-arrow',
       }
     ]
   },
   {
     title: 'Objectifs',
-    icon: 'tabler:building-broadcast-tower-filled',
+    icon: 'mdi:bullseye-arrow',
     children: [
       {
         title: 'Liste',
@@ -49,35 +50,19 @@ export const sidebar = [
     ]
   },
   {
-    title: 'Utilisateurs',
-    icon: 'heroicons:users',
-    children: [
-      {
-        title: 'Listes',
-        to: '/users',
-        icon: 'heroicons:users',
-      },
-      {
-        title: 'Ajouter',
-        to: '/users/create',
-        icon: 'mdi:plus-box-multiple',
-      }
-    ]
-  },
-  {
     title: 'Professeurs',
-    icon: 'mdi:school',
+    icon: 'mdi:briefcase-eye',
     children: [
       {
         title: 'Listes',
         to: '/professor',
-        icon: 'mdi:school',
-      },
+        icon: 'mdi:briefcase-eye',
+      }/*,
       {
         title: 'Ajouter',
         to: '/professor/create',
         icon: 'mdi:plus-box-multiple',
-      }
+      }*/
     ]
   },
   {
@@ -88,12 +73,12 @@ export const sidebar = [
         title: 'Listes',
         to: '/student',
         icon: 'mdi:school',
-      },
+      }/*,
       {
         title: 'Ajouter',
         to: '/student/create',
         icon: 'mdi:plus-box-multiple',
-      }
+      }*/
     ]
   },
   {
@@ -129,17 +114,17 @@ export const sidebar = [
     ]
   },
   {
-    title: 'Quiz Answers',
+    title: 'Citation',
     icon: 'fluent:quiz-48-regular',
     children: [
       {
         title: 'Liste',
-        to: '/quiz_answers',
+        to: '/citations',
         icon: 'ic:baseline-list'
       },
       {
         title: 'Ajouter',
-        to: '/quiz_answers/create',
+        to: '/citations/new',
         icon: 'ic:baseline-add'
       }
     ]

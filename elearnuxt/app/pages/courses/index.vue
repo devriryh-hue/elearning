@@ -43,12 +43,12 @@ watch(search, () => {
 
 <template>
   <div>
-    <div class="importfile">
+    <!-- <div class="importfile">
       <NuxtLink :to="'courses/json'" class="list-group-item">
         <Icon name="hugeicons:quiz-03" />
         Import fichier json (choices)
       </NuxtLink>
-    </div>
+    </div> -->
     <div class="importfile">
       <NuxtLink :to="'courses/jsonbd'" class="list-group-item">
         <Icon name="hugeicons:quiz-03" />
@@ -65,7 +65,17 @@ watch(search, () => {
   />
 
   <div v-for="course in courses?.data" :key="course.id">
-    <h3>{{ course.title }}</h3>
+    <div>
+      <h3>{{ course.title }}</h3>
+    </div>
+    <div>
+      <div v-html="course.description" ></div>
+    </div>
+    <div>
+      <small>
+        {{ course.lessons_count }} leçon
+      </small>
+    </div>
 
     <div>
       <NuxtLink :to="course.pdf_url" class="list-group-item">

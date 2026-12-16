@@ -2,23 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Application\Bus\CommandBus;
+use App\Application\Bus\QueryBus;
+use App\Application\User\Commands\CreateUserCommand;
+use App\Application\User\Queries\AllUserQuery;
+use App\Application\User\Queries\GetUserQuery;
+use App\Application\User\Queries\PaginateUserQuery;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class UserController extends Controller
 {
+    public function __construct(
+        private CommandBus $commandBus,
+        private QueryBus $queryBus,
+    ) {}
     public function getAllUsers()
     {
-        $users = Cache::remember('users_list', 60, function () {
-            return User::all();
-        });
+        $users = $this->queryBus->ask(new AllUserQuery());
 
         return response()->json($users);
     }
     /**
      * Display a listing of the resource.
      */
+    /*
     public function index()
     {
         //
@@ -36,11 +45,23 @@ class UserController extends Controller
 
         return response()->json($users);
     }
+        */
+    public function index(Request $request)
+    {
+        //
+        $page = request('page', 1);
+        $perPage = request('per_page', 5);
+        $role = request('role', 'professor'); // Default role is 'professor'
+        $cacheKey = "users_page_{$page}_perpage_{$perPage}_role_{$role}";
 
+        $users = $this->queryBus->ask(new PaginateUserQuery($perPage, '', $cacheKey, $role));
+
+        return response()->json($users);
+    }
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    /*public function store(Request $request)
     {
         //
         $validated = $request->validate([
@@ -63,21 +84,42 @@ class UserController extends Controller
         }
         $user->avatar = $user->getFirstMediaUrl('avatar');
         return response()->json($user, 201);
-    }
+    }*/
+    public function store(Request $request)
+    {
+        $userId = $this->commandBus->dispatch(new CreateUserCommand(
+            name: $request->validated('name'),
+            email: $request->validated('email'),
+            password: $request->validated('password'),
+            role: $request->validated('role'),
+            avatar: $request->file('avatar'),
+        ));
 
+        $user = $this->queryBus->ask(new GetUserQuery($userId));
+
+        return response()->json($user, 201);
+    }
     /**
      * Display the specified resource.
      */
+    /*
     public function show(User $user)
     {
         //
         return $user;
     }
-
+*/
+    public function show(User $user)
+    {
+        //
+        $user = $this->queryBus->ask(new GetUserQuery($user->id));
+        return $user;
+        //return $courses->load('teacher');
+    }
     /**
      * Update the specified resource in storage.
      */
-
+/*
     public function update(Request $request, User $user)
     {
         $validated = $request->validate([
@@ -98,9 +140,11 @@ class UserController extends Controller
 
         return response()->json($user);
     }
+        */
     /**
      * Remove the specified resource from storage.
      */
+    /*
     public function destroy(User $user)
     {
         //
@@ -110,4 +154,5 @@ class UserController extends Controller
             'message' => 'Utilisateur supprimé'
         ]);
     }
+        */
 }

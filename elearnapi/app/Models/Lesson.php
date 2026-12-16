@@ -33,4 +33,8 @@ class Lesson extends Model
     {
         return $this->hasMany(Quiz_attempt::class);
     }
+    public function citations()
+    {
+        return $this->hasMany(Citation::class);
+    }
 }

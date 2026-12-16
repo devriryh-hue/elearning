@@ -33,6 +33,30 @@ const getAttemptAnswers = (id: number) =>
     await $api(`/lessons/${id}/quizzes/${pos}`);
   const getEnrollments = async (course: number) =>
     await $api(`/cours/${course}/competence`);
+
+  // composables/useQuiz.ts
+const saveMatching = async (
+  attemptId: number,
+  quizId: number,
+  pairs: Record<string, string>,
+) => {
+  return await $api(`/quiz-attempts/${attemptId}/quizzes/${quizId}/matching`, {
+    method: 'POST',
+    body: { pairs },
+  })
+}
+const saveOrdering = async (attemptId: number, quizId: number, order: string[]) => {
+  return await $api(`/quiz-attempts/${attemptId}/quizzes/${quizId}/ordering`, {
+    method: 'POST',
+    body: { order },
+  })
+}
+const saveTyping = async (attemptId: number, quizId: number, answer: string) => {
+  return await $api(`/quiz-attempts/${attemptId}/quizzes/${quizId}/typing`, {
+    method: 'POST',
+    body: { answer },
+  })
+}
   /*const takeEnrollments = async (course: number) =>
     await $api(`/cours/${course}/competence`);*/
   return {
@@ -43,6 +67,9 @@ const getAttemptAnswers = (id: number) =>
     getLessonByCours,
     getQuizByLesson,
     getEnrollments,
-    getAttemptAnswers
+    getAttemptAnswers,
+    saveMatching,
+    saveOrdering,
+    saveTyping
   }
 }

@@ -2,87 +2,42 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Enrollment;
+use App\Application\Bus\CommandBus;
+use App\Application\Bus\QueryBus;
+use App\Application\Enrollment\Commands\SyncEnrollmentProgressCommand;
+use App\Application\Enrollment\Queries\GetCoursePercentQuery;
+use App\Application\Enrollment\Queries\GetEnrollmentQuery;
+use App\Application\Enrollment\Queries\GetUserEvaluationQuery;
 use App\Models\Course;
 use App\Models\User;
 use Illuminate\Http\Request;
 
-use App\Services\Pourcentage as ServicePourcentage;
-
 class EnrollmentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function __construct(private CommandBus $commands, private QueryBus $queries) {}
+
+    public function competence(Request $request, Course $course)
     {
-        //
+        $userId = $request->user()->id;
+
+        $this->commands->dispatch(new SyncEnrollmentProgressCommand($userId, $course->id));
+
+        return response()->json($this->queries->ask(new GetEnrollmentQuery($userId, $course->id)));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function pourcentage(Course $course)
     {
-        //
+        return response()->json($this->queries->ask(new GetCoursePercentQuery($course->id)));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Enrollment $enrollment)
+    public function evaluation(Request $request, User $user)
     {
-        //
-    }
+        abort_unless(
+            (int) $request->user()->id === (int) $user->id,
+            403,
+            'Tu ne peux consulter que tes propres résultats.'
+        );
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Enrollment $enrollment)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Enrollment $enrollment)
-    {
-        //
-    }
-    public function competence(Course $course, ServicePourcentage $pourcent)
-    {
-        //id	user_id	course_id	progress	completed	created_at	updated_at	
-        $pourcentage = $pourcent->pourcentage($course);
-        $array_enrollments = [
-            'user_id' => auth()->id(),
-            'course_id' => $course->id,
-            'progress' => $pourcentage,
-            'completed' => ($pourcentage == 100) ? 1 : 0,
-        ];
-        $verif = Enrollment::where('user_id', auth()->id())
-            ->where('course_id', $course->id)
-            ->get();
-        if (count($verif) > 0) {
-            $enrollment = Enrollment::where('user_id', auth()->id())
-                ->where('course_id', $course->id)
-                ->update($array_enrollments);
-        } else {
-            $enrollment = Enrollment::create($array_enrollments);
-        }
-        return response()->json($enrollment);
-    }
-    public function pourcentage(Course $course, ServicePourcentage $pourcentage){
-        $pourcent = $pourcentage->pourcentage($course);
-        return response()->json($pourcent); 
-    }
-
-    public function evaluation(User $user)
-    {
-        
-        $enrollments = $user->enrollments()
-            ->with('course.lessons.quiz_attemps', fn($q) => $q->where('status', 'completed'))
-            ->get();
-        return response()->json($enrollments);
+        return response()->json($this->queries->ask(new GetUserEvaluationQuery($user->id)));
     }
 }

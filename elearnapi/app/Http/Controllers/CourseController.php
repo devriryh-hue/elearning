@@ -5,19 +5,25 @@ namespace App\Http\Controllers;
 use App\Application\Bus\CommandBus;
 use App\Application\Bus\QueryBus;
 use App\Application\Course\Commands\CreateCourseCommand;
+use App\Application\Course\Commands\DeleteCourseCommand;
+use App\Application\Course\Commands\UpdateCourseCommand;
+use App\Application\Course\Queries\AllCourseQuery;
+use App\Application\Course\Queries\AllLessonPaginateCourseQuery;
 use App\Application\Course\Queries\GetCourseQuery;
+use App\Application\Course\Queries\PaginateCourseQuery;
+use App\Application\Course\Queries\PaginateWithLessonCourseQuery;
+use App\Application\Course\Queries\ShowCourseQuery;
 use App\Http\Requests\StoreCourseRequest;
+use App\Http\Requests\UpdateCourseRequest;
+use App\Jobs\RecalculateCourseProgress;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Quiz_attempt;
 use App\Models\Quizze;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use League\Tactician\Handler\MethodNameInflector\MethodNameInflector;
-
-//pour la pourcentage enrollments:
 use Illuminate\Support\Facades\DB;
-use App\Jobs\RecalculateCourseProgress;
+use League\Tactician\Handler\MethodNameInflector\MethodNameInflector;
 
 class CourseController extends Controller
 {
@@ -25,76 +31,16 @@ class CourseController extends Controller
         private CommandBus $commandBus,
         private QueryBus $queryBus,
     ) {}
-    public function getAllCourses()
+    
+     public function getAllCourses()
     {
-        $courses = Cache::remember('course_list', 60, function () {
-            return Course::all();
-        });
+        $course = $this->queryBus->ask(new AllCourseQuery());
 
-        return response()->json($courses);
+        return response()->json($course);
     }
-    /**
-     * Display a listing of the resource.
-     */
-    public function indexOLD()
-    {
-        //CECI RENVOYE LES MEMES DONNEES POUR LES PAGES SUIVANTES, IL FAUT AJOUTER LA PAGINATION
-        $page = request('page', 1);
-        $perPage = request('per_page', 5);
-
-        $courses = Cache::remember(
-            "courses_page_{$page}_perpage_{$perPage}",
-            60,
-            fn() => Course::with('teacher')
-                ->latest()
-                ->paginate($perPage)
-        );
-        return response()->json($courses);
-    }
-    public function index(Request $request)
-    {
-        $page = $request->input('page', 1);
-        $perPage = $request->input('per_page', 5);
-        $search = $request->input('search', '');
-
-        $cacheKey = "courses_page_{$page}_perpage_{$perPage}_search_" . md5($search);
-
-        $courses = Cache::remember($cacheKey, 05, function () use ($search, $perPage) {
-
-            $query = Course::with('teacher')->latest();
-
-            if (!empty($search)) {
-                $query->where('title', 'like', "%{$search}%");
-            }
-
-            return $query->paginate($perPage);
-        });
-        return response()->json($courses);
-    }
-    public function avecLessons()
-    {
-
-        $page = request('page', 1);
-        $perPage = request('per_page', 6);
-        $search = request('search', '');
-
-        $cacheKey = "courseswithlessons_page_{$page}_perpage_{$perPage}_search_" . md5($search);
-
-        $courses = Cache::remember($cacheKey, 05, function () use ($search, $perPage) {
-
-            //$query = Course::with('teacher', 'lessons')->latest();
-            $query = Course::with('teacher', 'lessons')
-                ->whereDoesntHave('quiz_attempt')
-                ->orWhereHas('quiz_attempt', fn($quiz) => $quiz->where('status', 'in_progress'))
-                ->latest();
-            if (!empty($search)) {
-                $query->where('title', 'like', "%{$search}%");
-            }
-
-            return $query->paginate($perPage);
-        });
-        return response()->json($courses);
-    }
+    
+    
+    
     /**
      * Store a newly created resource in storage. ARCHITECTURE CQRS
      */
@@ -120,49 +66,75 @@ class CourseController extends Controller
     public function show(Course $course)
     {
         //
-        return $course->load('teacher');
+        $courses = $this->queryBus->ask(new ShowCourseQuery($course));
+        return $courses;
+        //return $courses->load('teacher');
     }
 
-
-    public function update(Request $request, Course $course)
+    public function update(UpdateCourseRequest $request, Course $course)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'teacher_id' => 'required|exists:users,id',
-            //'pdf' => 'nullable|file|mimes:pdf|max:10240',
-        ]);
-
-        $course->update($validated);
+        $course = $this->commandBus->dispatch(new UpdateCourseCommand(
+            $course,
+            $request->validated('title'),
+            $request->validated('description'),
+            (int) $request->validated('teacher_id'),
+            $request->file('pdf'),
+        ));
 
         return response()->json($course);
     }
     /**
      * Remove the specified resource from storage.
      */
+    
     public function destroy(Course $course)
     {
-        //
-        $course->delete();
-
+        $this->commandBus->dispatch(new DeleteCourseCommand(
+            $course
+        ));
         return response()->json([
             'message' => 'Cours supprimé'
         ]);
     }
+    public function index(Request $request)
+    {
+        $page = $request->input('page', 1);
+        $perPage = $request->input('per_page', 5);
+        $search = $request->input('search', '');
+
+        $cacheKey = "courses_page_{$page}_perpage_{$perPage}_search_" . md5($search);
+$courses = $this->queryBus->ask(new PaginateCourseQuery($perPage, $search, $cacheKey));
+        
+        
+        return response()->json($courses);
+    }
+    public function avecLessons()
+    {
+
+        $page = request('page', 1);
+        $perPage = request('per_page', 6);
+        $search = request('search', '');
+
+        $cacheKey = "courseswithlessons_page_{$page}_perpage_{$perPage}_search_" . md5($search);
+$courses = $this->queryBus->ask(new PaginateWithLessonCourseQuery($perPage, $search, $cacheKey));
+  
+        return response()->json($courses);
+    }
     public function showAllLessons(Course $course)
     {
-        
         //
         $page = request('page', 1);
+
         $perPage = request('per_page', 5);
-        $coursid = $course->id;
-        $lessons = Cache::remember(
-            "lessons_page_{$page}_perpage_{$perPage}_cours_{$coursid}",
-            60,
-            fn() => $course->lessons()
-                ->latest()
-                ->paginate($perPage)
-        );
+        
+        $lessons = $this->queryBus->ask(new AllLessonPaginateCourseQuery($page, $perPage, $course));
+ 
         return response()->json($lessons);
     }
+/**A REFRACTORISER EN CQRS */
+    
+        
+    
+    
+
 }

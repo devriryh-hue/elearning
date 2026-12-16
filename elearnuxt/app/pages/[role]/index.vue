@@ -50,14 +50,14 @@ const removeUser = async (id: number) => {
     {{ user.role }}
 
     <br>
-    <Mybutton @click="editUser(user.id)" style="background-color: #ffd100;">
+    <!-- <Mybutton @click="editUser(user.id)" style="background-color: #ffd100;">
       <Icon name="tabler:edit" />
       Modifier
     </Mybutton>
     <Mybutton @click="removeUser(user.id)" style="background-color: red;">
       <Icon name="ant-design:delete-twotone" />
       Supprimer
-    </Mybutton>
+    </Mybutton> -->
 
     <hr>
   </div>

@@ -96,4 +96,19 @@ class User extends Authenticatable implements HasMedia
     {
         return $this->hasMany(Goal::class);
     }
+    public function quiz_attempt()
+    {
+        return $this->hasMany(Quiz_attempt::class);
+    }
+    // User.php
+    public function goalCategories()
+    {
+        return $this->hasMany(GoalCategory::class);
+    }
+
+    // pour que les nouveaux utilisateurs reçoivent aussi les catégories par défaut
+    protected static function booted(): void
+    {
+        static::created(fn(User $user) => GoalCategory::seedDefaultsFor($user));
+    }
 }

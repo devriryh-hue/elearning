@@ -15,6 +15,7 @@ onMounted(() => {
   <div >
 
     <h1>TEST</h1>
+
     <div>
       <Slotest>
       <template v-slot:toast="props">
@@ -41,6 +42,14 @@ onMounted(() => {
         </h2>
         <div>
             {{ test }}
+        </div>
+    </div>
+    <div>
+        <h2>
+            Test de utils
+        </h2>
+        <div>
+            {{ goalDeadlineByDevRiryh(5,95) }}
         </div>
     </div>
    

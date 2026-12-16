@@ -38,6 +38,8 @@ class Course extends Model implements HasMedia
     {
         return $this->hasMany(Quiz_attempt::class);
     }
+
+    
     /**
      * pour les médias
      */
@@ -66,4 +68,14 @@ class Course extends Model implements HasMedia
     {
         return $this->belongsToMany(Goal::class)->withPivot(['required_attempts', 'target_percent', 'weight'])->withTimestamps();
     }
+/**FOR TEST */
+public function manytho()
+    {
+        return $this->hasManyThrough(Quiz_attempt::class, Lesson::class);
+    }
+    public function lesson_chaperone()
+    {
+        return $this->hasMany(Lesson::class)->chaperone();
+    }
+    
 }

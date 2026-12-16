@@ -1,93 +1,54 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Support\Facades\Cache;
 
-
-use App\Models\Quiz_answer;
+use App\Application\Bus\CommandBus;
+use App\Application\Quiz\Commands\SubmitAnswerCommand;
+use App\Models\Quiz_attempt;
+use App\Models\Quizze;
 use Illuminate\Http\Request;
 
 class QuizAnswerController extends Controller
 {
-    
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-        $page = request('page', 1);
-$perPage = request('per_page', 5);
+    public function __construct(private CommandBus $commands) {}
 
-$Quizz_answers =Cache::remember(
-    "Quizz_answers_page_{$page}_perpage_{$perPage}",
-    60,
-    fn () => Quiz_answer::with('quiz')
-        ->latest()
-        ->paginate($perPage)
-);
-return response()->json($Quizz_answers);
+    public function matching(Request $request, Quiz_attempt $attempt, Quizze $quiz)
+    {
+        $data = $request->validate([
+            'pairs'   => ['required', 'array'],
+            'pairs.*' => ['string'],
+        ]);
+
+        return $this->submit($request, $attempt, $quiz, 'matching', $data['pairs']);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function ordering(Request $request, Quiz_attempt $attempt, Quizze $quiz)
     {
-        //
-        $validated = $request->validate([
-            'answer' => 'required',
-            'is_correct' => 'required',
-            'quiz_id' => 'required',
+        $data = $request->validate([
+            'order'   => ['required', 'array'],
+            'order.*' => ['string', 'distinct'],
         ]);
 
-        $quiz_answer = Quiz_answer::create([
-            'answer' => $validated['answer'],
-            'is_correct' => $validated['is_correct'],
-            'quiz_id' => $validated['quiz_id'],
-        ]);
-        return response()->json($quiz_answer, 201);
+        return $this->submit($request, $attempt, $quiz, 'ordering', $data['order']);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Quiz_answer $quiz_answer)
+    public function typing(Request $request, Quiz_attempt $attempt, Quizze $quiz)
     {
-        //
-        return $quiz_answer->load('quiz');
+        $data = $request->validate([
+            'answer' => ['required', 'string', 'max:500'],
+        ]);
+
+        return $this->submit($request, $attempt, $quiz, 'typing', $data['answer']);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Quiz_answer $quiz_answer)
+    private function submit(Request $request, Quiz_attempt $attempt, Quizze $quiz, string $type, mixed $payload)
     {
-        //
-        $validated = $request->validate([
-            'answer' => 'required',
-            'is_correct' => 'required',
-            'quiz_id' => 'required',
-        ]);
-
-        $quiz_answer->update([
-            'answer' => $validated['answer'],
-            'is_correct' => $validated['is_correct'],
-            'quiz_id' => $validated['quiz_id'],
-        ]);
-        return response()->json($quiz_answer->load('quiz'), 200);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Quiz_answer $quiz_answer)
-    {
-        //
-        $quiz_answer->delete();
-
-        return response()->json([
-            'message' => 'Quiz answer deleted'
-        ]);
+        return response()->json($this->commands->dispatch(new SubmitAnswerCommand(
+            userId: $request->user()->id,
+            attemptId: $attempt->id,
+            quizId: $quiz->id,
+            type: $type,
+            payload: $payload,
+        )));
     }
 }
