@@ -154,7 +154,8 @@ const onSubmit = () => {
           <div class="option-content">
             <img v-if="imageOf(option)" :src="imageOf(option)!" alt="Option en image" class="option-img"
               loading="lazy" />
-            <div v-else v-html="renderMarkdown(option.text)"></div>
+            <!-- <div v-else v-html="renderMarkdown(option.text)"></div> -->
+            <TipRichEditor v-else class="form-control mb-1" v-model="option.text" />
           </div>
         </label>
       </div>

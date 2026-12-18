@@ -118,7 +118,7 @@ const chipStyle = (c: any) => {
 </template>
 <style>
 .containe-card-goal{
-  width: 850px;
+  width: 1250px;
     overflow-x: scroll;
 }
 </style>
