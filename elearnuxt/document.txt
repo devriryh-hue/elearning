@@ -1,6 +1,7 @@
 ﻿Installation icône en locales
 
-npm install -D @iconify-json/mdi
-npm install -D @iconify-json/tabler
-npm install -D @iconify-json/
+pnpm install -D @iconify-json/mdi
+pnpm install -D @iconify-json/tabler
+pnpm install -D @iconify-json/
 
+pnpm install @tiptap/extension-table

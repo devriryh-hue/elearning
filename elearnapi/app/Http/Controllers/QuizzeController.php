@@ -35,7 +35,7 @@ class QuizzeController extends Controller
         $sum_position = $lesson->quizzes()
             ->max('position');
 
-        return [$quiz->playerPayload(), $sum_position, $lesson->title];
+        return [$quiz->playerPayload(), $sum_position, $lesson->title, $lesson];
     }
     
     /**
