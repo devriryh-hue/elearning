@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 final class CreateLessonHandler
 {
-    public function __invoke(CreateLessonCommand $command): int
+    public function __invoke(CreateLessonCommand $command)
     {
         $lesson = DB::transaction(function () use ($command) {
             $cit = Lesson::create([
@@ -16,6 +16,9 @@ final class CreateLessonHandler
                 'video_url'=>$command->video_url,
                 'course_id'=>$command->course_id
             ]);
+            if ($command->pdfs) {
+                $cit->addMedia($command->pdfs)->toMediaCollection('pdfs');
+            }
             return $cit;
         });
         return $lesson;

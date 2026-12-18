@@ -6,6 +6,7 @@ use App\Application\Bus\CommandBus;
 use App\Application\Bus\QueryBus;
 use App\Application\Lesson\Commands\CreateLessonCommand;
 use App\Application\Lesson\Commands\DeleteLessonCommand;
+use App\Application\Lesson\Commands\DestroyPdfCommand;
 use App\Application\Lesson\Commands\UpdateLessonCommand;
 use App\Application\Lesson\Queries\AllLessonQuery;
 use App\Application\Lesson\Queries\GetLessonQuery;
@@ -62,12 +63,13 @@ class LessonController extends Controller
             $request->validated('title'),
             $request->validated('description'),
             $request->validated('video_url'),
-            $request->validated('course_id')
+            $request->validated('course_id'),
+            $request->file('pdfs'),
         ));
 
-        $lesson = $this->queryBus->ask(new GetLessonQuery($lessonId));
+        //$lesson = $this->queryBus->ask(new GetLessonQuery($lessonId));
 
-        return response()->json($lesson, 201);
+        return response()->json($lessonId, 201);
     }
     public function show(Lesson $lesson)
     {
@@ -83,7 +85,8 @@ class LessonController extends Controller
             $request->validated('title'),
             $request->validated('description'),
             $request->validated('video_url'),
-            $request->validated('course_id')
+            $request->validated('course_id'),
+            $request->file('pdfs'),
         ));
 
         return response()->json($citation);
@@ -96,6 +99,16 @@ class LessonController extends Controller
         ));
         return response()->json([
             'message' => 'Lesson supprimé'
+        ]);
+    }
+    public function destroyPdf(Lesson $lesson, int $mediaId)
+    {
+        $this->commandBus->dispatch(new DestroyPdfCommand(
+            $mediaId,
+            $lesson,
+        ));
+        return response()->json([
+            'message' => 'PDF supprimé'
         ]);
     }
     public function showAllQuizzes(Lesson $lesson)

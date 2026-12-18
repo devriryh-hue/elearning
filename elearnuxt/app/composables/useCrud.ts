@@ -38,12 +38,15 @@ const updateCrud = (id: number, data: any) => {
     $api(`/${endpoint}/${id}`, {
       method: 'DELETE'
     })
+const deletePdf = (id: number, mediaId: number) =>
+    $api(`/${endpoint}/${id}/pdfs/${mediaId}`, { method: 'DELETE' })
 
   return {
     showCrud,
     getCrud,
     createCrud,
     updateCrud,
-    deleteCrud
+    deleteCrud,
+    deletePdf
   }
 }

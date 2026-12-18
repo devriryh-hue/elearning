@@ -5,14 +5,14 @@ namespace App\Application\Course\Commands;
 use App\Models\Course;
 use Illuminate\Support\Facades\DB;
 
-final class UpdateCourseHandler
+final readonly class DeleteCourseHandler
 {
     public function __invoke(DeleteCourseCommand $command): void
     {
-        return DB::transaction(function () use ($command) {
+         DB::transaction(function () use ($command) {
             $course = $command->course;
             $course->delete();
-            return ;
         });
+        return;
     }
 }

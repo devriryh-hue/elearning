@@ -18,6 +18,7 @@ class UpdateLessonRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'video_url' => ['nullable', 'string'],
             'course_id'  => ['required', 'exists:courses,id'],
-        ];
+        'pdf'         => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
+            ];
     }
 }

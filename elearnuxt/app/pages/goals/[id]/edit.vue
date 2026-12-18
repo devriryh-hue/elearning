@@ -23,6 +23,8 @@ const selected = ref<Record<number, CourseSetting>>({})
 const errors = ref<Record<string, string[]>>({})
 const submitting = ref(false)
 
+const recordselected = ref<Record<number, CourseSetting>>({})
+
 const form = reactive({
   title: '',
   description: '',
@@ -58,6 +60,16 @@ watch(
 
 onMounted(async () => {
   categories.value = await loadCategories()
+  const pull: Record<number, CourseSetting> = {}
+    for (const c of data.value?.courses ?? []) {
+      pull[c.course_id] = {
+        required_attempts: c.required_attempts ?? 3,
+        target_percent: c.target_percent ?? 80,
+        weight: c.weight ?? 1,
+      }
+    }
+    recordselected.value = pull
+    console.log("recordselected", recordselected.value)
 })
 
 const selectedCategory = computed(
@@ -172,7 +184,7 @@ const submit = async () => {
         <div v-if="selected[c.id]" class="row g-2 mt-1">
           <div class="col-4">
             <label class="form-label small mb-0">Tentatives / leçon</label>
-            <input v-model.number="selected[c.id].required_attempts" type="number" min="1" max="20"
+            <input v-model.number="selected[c.id].required_attempts" type="number" :min="recordselected[c.id]?.required_attempts" max="20"
               class="form-control form-control-sm" />
           </div>
           <div class="col-4">

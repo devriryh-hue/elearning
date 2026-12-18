@@ -7,10 +7,7 @@ const { getAll } = useGetAll('allUsers')
 
 const teachers = ref()
 
-onMounted(async () => {
-  teachers.value = await getAll()
-  //console.log('users', users.value)
-})
+
 
 
 const props = defineProps({
@@ -19,18 +16,23 @@ const props = defineProps({
     default: () => ({
       title: '',
       description: '',
-      pdf_url: ''
+      pdf_urls: ''
     })
   }
 })
-
+onMounted(async () => {
+  teachers.value = await getAll()
+  console.log('props', props.course)
+  form.value.pdf_urls = props.course.pdf_urls
+})
 const emit = defineEmits(['submit'])
 
 const form = ref({
   title: props.course.title,
   description: props.course.description,
   teacher_id: props.course.teacher_id,
-  pdf: null as File | null
+  pdfs: null as File | null,
+  pdf_urls: []
 })
 const fileName = ref('')
 
@@ -39,17 +41,24 @@ const submit = () => {
   data.append('title', form.value.title)
   data.append('description', form.value.description)
   data.append('teacher_id', form.value.teacher_id)
-  if (form.value.pdf) {
-    data.append('pdf', form.value.pdf)
+  if (form.value.pdfs) {
+    data.append('pdfs', form.value.pdfs)
   }
   emit('submit', data)
 }
 const onFileChange = (event: Event) => {
   const target = event.target as HTMLInputElement
   if (target.files?.length) {
-    form.value.pdf = target.files[0]
+    form.value.pdfs = target.files[0]
     fileName.value = target.files[0].name
   }
+}
+
+const { deletePdf } = useCrud('courses')
+
+
+const deletePdfHandler = (lessonId: number, mediaId: number) => {
+  deletePdf(lessonId, mediaId)
 }
 </script>
 <template>
@@ -82,20 +91,44 @@ const onFileChange = (event: Event) => {
     <div class="form-group mb-2">
       <TipRichEditor v-model="form.description" />
     </div>
-    <input id="pdf-upload" type="file" accept=".pdf" class="d-none" @change="onFileChange">
+    <input id="pdfs-upload" type="file" accept=".pdf" class="d-none" @change="onFileChange">
     <div class="form-group mb-2">
-      <label for="pdf-upload" class="btn btn-outline-danger">
+      <label for="pdfs-upload" class="btn btn-outline-danger">
         <Icon name="tabler:file-type-pdf" />
-        Sélectionner un PDF
+        Sélectionner un pdfs
       </label>
 
       <span v-if="fileName" class="ms-2">
         {{ fileName }}
       </span>
     </div>
+    <div>
+      <div v-for="pf in props.course.media">
+        <div class="forpdf">
+          <div>
+            <span>{{ pf.name }}</span>
+          </div>
+          <div>
+            <button type="button" class="btn btn-outline-danger" @click="deletePdfHandler(props.course.id, pf.id)">
+              Supprimer
+            </button>
+          </div>
+        </div>
+        <iframe :src="pf.original_url" width="100%" height="500">
+        </iframe>
+      </div>
 
+    </div>
     <button type="submit" class="btn btn-primary">
       Enregistrer
     </button>
   </form>
 </template>
+<style>
+.forpdf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+</style>

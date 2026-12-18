@@ -5,7 +5,7 @@ namespace App\Application\Citation\Commands;
 use App\Models\Citation;
 use Illuminate\Support\Facades\DB;
 
-final class UpdateCitationHandler
+final class DeleteCitationHandler
 {
     public function __invoke(DeleteCitationCommand $command): void
     {

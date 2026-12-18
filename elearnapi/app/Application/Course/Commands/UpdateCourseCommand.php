@@ -12,6 +12,6 @@ final readonly class UpdateCourseCommand
         public string $title,
         public string $description,
         public int $teacherId,
-        public ?UploadedFile $pdf = null,
+        public ?UploadedFile $pdfs = null,
     ) {}
 }

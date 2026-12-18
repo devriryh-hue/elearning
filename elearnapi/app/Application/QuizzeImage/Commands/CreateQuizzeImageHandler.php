@@ -7,15 +7,14 @@ use App\Domain\QuizzeImage\Repositories\QuizzeImageRepositoryInterface;
 
 class CreateQuizzeImageHandler
 {
-    protected $repository;
-
+   
     public function __construct(
-        QuizzeImageRepositoryInterface $repository
+        public QuizzeImageRepositoryInterface $repository
     ) {
-        $this->repository = $repository;
+
     }
 
-    public function handle(CreateQuizzeImageCommand $command)
+    public function __invoke(CreateQuizzeImageCommand $command)
     {
         // Nom aléatoire pour ne pas révéler la réponse
         $name = (string) Str::uuid();

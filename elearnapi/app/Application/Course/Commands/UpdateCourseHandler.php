@@ -17,8 +17,8 @@ final class UpdateCourseHandler
                 'teacher_id'  => $command->teacherId,
             ]);
 
-            if ($command->pdf) {
-                $course->addMedia($command->pdf)->toMediaCollection('pdf');
+            if ($command->pdfs) {
+                $course->addMedia($command->pdfs)->toMediaCollection('pdfs');
             }
 
             return $course;

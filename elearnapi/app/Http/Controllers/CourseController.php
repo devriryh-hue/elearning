@@ -6,6 +6,7 @@ use App\Application\Bus\CommandBus;
 use App\Application\Bus\QueryBus;
 use App\Application\Course\Commands\CreateCourseCommand;
 use App\Application\Course\Commands\DeleteCourseCommand;
+use App\Application\Course\Commands\DestroyPdfCommand;
 use App\Application\Course\Commands\UpdateCourseCommand;
 use App\Application\Course\Queries\AllCourseQuery;
 use App\Application\Course\Queries\AllLessonPaginateCourseQuery;
@@ -49,10 +50,10 @@ class CourseController extends Controller
     public function store(StoreCourseRequest $request)
     {
         $courseId = $this->commandBus->dispatch(new CreateCourseCommand(
-            title: $request->validated('title'),
-            description: $request->validated('description'),
-            teacherId: (int) $request->validated('teacher_id'),
-            pdf: $request->file('pdf'),
+            $request->validated('title'),
+             $request->validated('description'),
+            (int) $request->validated('teacher_id'),
+            $request->file('pdfs'),
         ));
 
         $course = $this->queryBus->ask(new GetCourseQuery($courseId));
@@ -78,7 +79,7 @@ class CourseController extends Controller
             $request->validated('title'),
             $request->validated('description'),
             (int) $request->validated('teacher_id'),
-            $request->file('pdf'),
+            $request->file('pdfs'),
         ));
 
         return response()->json($course);
@@ -130,6 +131,16 @@ $courses = $this->queryBus->ask(new PaginateWithLessonCourseQuery($perPage, $sea
         $lessons = $this->queryBus->ask(new AllLessonPaginateCourseQuery($page, $perPage, $course));
  
         return response()->json($lessons);
+    }
+    public function destroyPdf(Course $course, int $mediaId)
+    {
+        $this->commandBus->dispatch(new DestroyPdfCommand(
+            $mediaId,
+            $course,
+        ));
+        return response()->json([
+            'message' => 'PDF supprimé'
+        ]);
     }
 /**A REFRACTORISER EN CQRS */
     

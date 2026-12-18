@@ -15,7 +15,7 @@ class StoreCourseRequest extends FormRequest
     {
         return [
             'title'       => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
+            'description' => ['nullable', 'string'],
             'teacher_id'  => ['required', 'exists:users,id'],
             'pdf'         => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
         ];

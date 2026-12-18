@@ -8,8 +8,8 @@ final readonly class CreateCourseCommand
 {
     public function __construct(
         public string $title,
-        public string $description,
+        public ?string $description,
         public int $teacherId,
-        public ?UploadedFile $pdf = null,
+        public ?UploadedFile $pdfs = null,
     ) {}
 }

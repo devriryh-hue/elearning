@@ -24,7 +24,7 @@ class Course extends Model implements HasMedia
     ];
 
     protected $appends = [
-        'pdf_url'
+        'pdf_urls'
     ];
     public function teacher()
     {
@@ -43,13 +43,18 @@ class Course extends Model implements HasMedia
     /**
      * pour les médias
      */
-    protected function pdfUrl(): Attribute
+    
+    public function registerMediaCollections(): void
     {
-        return Attribute::make(
-            get: function () {
-                return $this->getFirstMediaUrl('pdf') ?: asset('images/default-avatar.png');
-            }
-        );
+        $mimes = ['application/pdf'];
+
+        $this->addMediaCollection('pdfs')->acceptsMimeTypes($mimes);
+    }
+    public function getPdfUrlsAttribute(): array
+    {
+        return $this->getMedia('pdfs')
+            ->mapWithKeys(fn ($m) => [$m->id => $m->getUrl()])
+            ->all();
     }
     public function pourcentage()
     {

@@ -2,7 +2,7 @@
 // app/Application/Lesson/Commands/CreateLessonCommand.php
 namespace App\Application\Lesson\Commands;
 
-//use Illuminate\Http\UploadedFile;
+use Illuminate\Http\UploadedFile;
 use App\Models\Lesson;
 
 final readonly class UpdateLessonCommand
@@ -12,6 +12,7 @@ final readonly class UpdateLessonCommand
         public string $title,
         public ?string $description,
         public ?string $video_url,
-        public int $course_id
+        public int $course_id,
+        public ?UploadedFile $pdfs = null,
     ) {}
 }

@@ -5,10 +5,11 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\LessonController;
-use App\Http\Controllers\OrderingAnswerController;
+
+
 use App\Http\Controllers\QuizAttemptAnswerController;
 use App\Http\Controllers\QuizAttemptController;
-use App\Http\Controllers\QuizGenerationController;
+
 use App\Http\Controllers\QuizImportController;
 use App\Http\Controllers\QuizzeController;
 use App\Http\Controllers\UserController;
@@ -173,6 +174,10 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::post('/quizzes/{quizze}/images', [QuizzeImageController::class, 'store']);
 Route::apiResource('users', UserController::class)->only(['index', 'store']);
 });
+
+//MEDIA PDF
+Route::delete('/lessons/{lesson}/pdfs/{mediaId}', [LessonController::class, 'destroyPdf']);
+Route::delete('/courses/{course}/pdfs/{mediaId}', [CourseController::class, 'destroyPdf']);
 /**
  FIN REFRATORISER
  */

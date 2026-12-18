@@ -5,7 +5,7 @@ namespace App\Application\Quizze\Commands;
 use App\Models\Quizze;
 use Illuminate\Support\Facades\DB;
 
-final class UpdateQuizzeHandler
+final class DeleteQuizzeHandler
 {
     public function __invoke(DeleteQuizzeCommand $command): void
     {

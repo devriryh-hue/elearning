@@ -17,7 +17,9 @@ final class UpdateLessonHandler
                 'video_url'=>$command->video_url,
                 'course_id'=>$command->course_id
             ]);
-
+            if ($command->pdfs) {
+                $lesson->addMedia($command->pdfs)->toMediaCollection('pdfs');
+            }
             return $lesson;
         });
     }
